@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annual Budget Planner 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--text:#f4f6ff;--muted:#9ba8c4;--line:#293653;--accent:#8b7cff;--warn:#ffbd69}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2450 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:auto;padding:30px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.04em;font-size:21px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em;margin-top:3px}
+.year{border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:#cbd4ed;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.metric{background:linear-gradient(145deg,#192440,#111a2e);border:1px solid var(--line);border-radius:19px;padding:20px;min-height:118px}
+.metric .label{display:block;margin:0;color:var(--muted);font-size:13px}.metric .value{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.045em;margin:10px 0 2px;white-space:nowrap}
+.metric small{color:var(--muted);font-size:12px}.metric.gap .value{color:#c9c2ff}.metric.neg .value{color:var(--warn)}
+.metric .value input{background:transparent;border:0;border-bottom:1px dashed #465271;color:inherit;font:inherit;letter-spacing:inherit;width:5ch;max-width:75%;outline:0;padding:0;-moz-appearance:textfield}
+.metric .value input::-webkit-outer-spin-button,.metric .value input::-webkit-inner-spin-button{-webkit-appearance:none}.metric .value input:focus{border-bottom-color:var(--accent)}
+.restr{color:var(--muted);font-size:13px;margin:0 0 20px;padding:0 4px}.restr b{color:var(--text)}
+button{border:0;border-radius:11px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+button.secondary{background:#222e49;border:1px solid var(--line);color:#e8ecfa}button.ghost{background:transparent;border:1px solid var(--line);color:#d7def1}button.danger{background:#48283a;color:#ffc4d8}
+button:disabled,input:disabled{opacity:.4;cursor:not-allowed}
+.controls{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 14px;flex-wrap:wrap}.controls h1{font-size:20px;margin:0;letter-spacing:-.03em}.controls p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.panel{background:#10192b;border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px}.panel h3{margin:0 0 6px;font-size:15px}.panel p{color:var(--muted);font-size:13px;margin:0 0 10px}.panel p.legend{margin:10px 0 0;font-size:12px}
+.vchart{display:flex;gap:8px;overflow-x:auto;padding:4px 2px}
+.col{flex:1 0 86px;min-width:86px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 4px;border-radius:12px}.col.fixed{background:#17223a}
+.col .val{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plot{height:220px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--line)}
+.vb{width:min(44px,60%);background:var(--accent);border-radius:7px 7px 0 0;min-height:2px;transition:height .35s}.vb.plan{background:#3a4766}.vb.over{background:var(--warn)}
+.col.off .plot,.col.off .val{opacity:.3}
+.ctl{display:flex;align-items:center;gap:8px}.ctl input{accent-color:var(--accent);width:18px;height:18px}
+.lk,.tools button{width:28px;height:28px;padding:0;display:grid;place-items:center;border-radius:8px;font-size:13px}
+.lk{background:transparent;border:1px solid var(--line);color:var(--muted)}.lk[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.col .lab{font-size:11px;color:var(--muted);text-align:center;line-height:1.25;height:42px;width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.tools{display:flex;gap:4px}
+.hid{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.hid:empty{display:none}.hid button{padding:4px 10px;font-size:12px;font-weight:600;border-radius:99px}
+.empty{width:100%;border:1px dashed #465271;border-radius:16px;padding:30px;text-align:center;color:var(--muted)}
+.details{margin-top:26px;border:1px solid var(--line);border-radius:17px;background:#10192b;overflow:hidden}
+.details>summary{list-style:none;cursor:pointer;padding:16px 19px;font-weight:750;display:flex;justify-content:space-between}.details>summary::-webkit-details-marker{display:none}
+.details>summary:after{content:"＋";color:var(--muted)}.details[open]>summary:after{content:"−"}.dbody{padding:0 19px 19px;border-top:1px solid var(--line)}
+.sec{margin-top:26px}.sec:first-child{margin-top:18px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted);font-weight:600}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:150px;margin:6px 0 4px}.mbars div{background:var(--accent);border-radius:6px 6px 0 0;min-height:2px}
+.mlab{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;font-size:11px;color:var(--muted);text-align:center}
+.budget-input{display:flex;align-items:center;gap:9px;background:#111a2d;border:1px solid var(--line);padding:8px 12px;border-radius:12px;color:var(--muted);font-size:12px;margin:8px 0 0}
+.budget-input input{width:110px;background:transparent;border:0;color:#fff;font-size:16px;font-weight:700;outline:0}
+dialog{border:1px solid #3a4765;border-radius:18px;background:#151f35;color:var(--text);padding:22px;width:min(460px,calc(100% - 28px));box-shadow:0 25px 90px #0009}dialog::backdrop{background:#050916bb;backdrop-filter:blur(5px)}dialog h2{margin:0 0 14px}
+dialog label{display:block;color:var(--muted);font-size:13px;margin:11px 0 0}dialog input,dialog select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0d1629;color:#fff;margin-top:5px;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ma{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.25s;background:#1b2640;border:1px solid #3a4765;border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:0 12px 40px #0008;z-index:50;max-width:calc(100% - 24px)}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{padding:6px 12px}
+.footer{color:#71809f;text-align:center;font-size:11px;margin-top:26px}
+@media(max-width:700px){.wrap{padding:20px 14px 40px}.metrics,.cols,.two{grid-template-columns:1fr}.metric{min-height:0;padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{:root{--text:#000;--muted:#444;--line:#bbb}body{background:#fff}.actions,.tools,.lk,.ctl,#toast,.details>summary:after{display:none!important}.panel,.metric,.details,.col.fixed{background:#fff;border-color:#bbb}.metric .value,.metric.gap .value{color:#000}.vb,.mbars div{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><span id="orgTitle">ANNUAL BUDGET PLANNER</span><small>ONG · PLANIFICARE 2027</small></div><div class="year">IAN — DEC 2027</div></header>
+
+<section class="metrics">
+ <article class="metric"><label class="label" for="budgetInput">Suma disponibilă</label><div class="value"><input id="budgetInput" type="number" inputmode="decimal" min="0" step="1"> lei</div><small>Fonduri generale · editabilă</small></article>
+ <article class="metric"><div class="label">Suma necesară</div><div class="value" id="mNeed">0 lei</div><small id="mNeedS"></small></article>
+ <article class="metric gap" id="gapBox"><div class="label">Rămas / necesar</div><div class="value" id="mGap">0 lei</div><small id="mGapS"></small></article>
+</section>
+<p class="restr" id="restrLine"></p>
+
+<section>
+ <div class="controls">
+  <div><h1>Distribuția bugetului</h1><p>Debifează o categorie ca s-o ascunzi din grafic și din calcul. Lacătul o fixează.</p></div>
+  <div class="actions"><button class="secondary" id="chartReset" title="Readuce categoriile la valorile implicite; cele fixate (lacăt) rămân neschimbate">↺ Reset</button><button id="addBtn">＋ Categorie</button></div>
+ </div>
+ <div class="panel" style="padding:12px 14px"><div id="cats" class="vchart"></div><div id="hid" class="hid"></div>
+  <p class="legend">Categoriile ascunse rămân salvate și se pot readuce din lista de mai jos. Categoria fixată (lacăt) nu se poate edita sau șterge din greșeală și rămâne neschimbată la Reset. Orice ștergere poate fi anulată imediat.</p></div>
+</section>
+
+<details class="details"><summary>Alte detalii</summary><div class="dbody">
+<section class="sec">
+ <div class="controls"><div><h1>Planificare lunară</h1><p>Lunar = 1/12 pe lună · Trimestrial = ian, apr, iul, oct · Anual / o dată = luna aleasă. Doar fonduri generale, categorii active.</p></div></div>
+ <div class="panel"><div class="mbars" id="mBars"></div><div class="mlab" id="mLab"></div></div>
+ <div class="panel tw"><table><thead><tr><th>Lună</th><th class="r">Cheltuieli planificate</th><th class="r">Disponibil după plăți*</th></tr></thead><tbody id="mTable"></tbody></table>
+ <p style="margin:10px 0 0">*Orientativ: presupune că bugetul general e disponibil de la începutul anului.</p></div>
+</section>
+
+<section class="sec">
+ <div class="controls"><div><h1>Cheltuieli reale</h1><p>Compară bugetul planificat cu plățile înregistrate.</p></div><div class="actions"><button id="addExp">＋ Înregistrează plata</button></div></div>
+ <div class="metrics" style="margin-bottom:16px">
+  <article class="metric"><div class="label">Total cheltuit</div><div class="value" id="aTot">0 lei</div></article>
+  <article class="metric"><div class="label">Buget activ rămas</div><div class="value" id="aRem">0 lei</div></article>
+  <article class="metric"><div class="label">Diferență față de plan</div><div class="value" id="aVar">0 lei</div></article>
+ </div>
+ <div class="panel"><p>Gri: buget planificat · violet: cheltuit (portocaliu dacă e depășit)</p><div class="vchart" id="aBars"></div></div>
+ <div class="panel tw"><h3>Tranzacții înregistrate</h3><table><thead><tr><th>Data</th><th>Descriere</th><th>Categorie</th><th>Sursă</th><th class="r">Valoare</th><th></th></tr></thead><tbody id="eTable"></tbody></table></div>
+</section>
+
+<section class="sec"><div class="cols">
+ <div class="panel"><h3>Organizație și fonduri</h3><p>Fondurile restricționate sunt urmărite separat și nu intră în suma disponibilă generală.</p>
+  <label class="budget-input">Nume organizație <input id="orgName" type="text" maxlength="100" style="width:180px" placeholder="Numele ONG-ului"></label>
+  <label class="budget-input">Fonduri restricționate <input id="restrInput" type="number" min="0" step="1"> lei</label></div>
+ <div class="panel"><h3>Perioadă și fiscalitate</h3><p>Planificare anuală 2027. Estimările fiscale sunt în afara totalurilor; regimul fiscal diferă între ONG, SRL și PFA și trebuie configurat separat. Aplicația nu înlocuiește contabilul.</p>
+  <label class="budget-input">Rezervă fiscală estimată <input id="taxInput" type="number" min="0" max="100" step="0.1"> %</label></div>
+ <div class="panel"><h3>Regula de calcul</h3><p>„Suma necesară” = totalul categoriilor active din fonduri generale. „Rămas / necesar” = suma disponibilă − suma necesară: pozitiv = surplus, negativ = deficit; sub valoare vezi procentul din necesar. Categoriile dezactivate sunt excluse, dar rămân salvate.</p></div>
+ <div class="panel"><h3>Date și backup</h3><p>Datele se salvează automat în browser (LocalStorage). Exportă periodic un backup.</p>
+  <div class="row"><button class="secondary" id="exJson">Export JSON</button><button class="secondary" id="imBtn">Import JSON</button><input id="imFile" type="file" accept=".json,application/json" hidden><button class="secondary" id="exCsv">Export CSV</button><button class="secondary" id="prBtn">Tipărire / PDF</button><button class="danger" id="resetBtn">Resetează tot</button></div></div>
+</div></section>
+</div></details>
+<div class="footer">Annual Budget Planner 2027 · Funcționează direct din index.html, fără internet · Date salvate local</div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dCat"><form id="fCat"><h2 id="dcT">Categorie nouă</h2><input id="cId" type="hidden">
+ <label>Nume categorie<input id="cName" required maxlength="100" placeholder="Ex.: Contabilitate"></label>
+ <div class="two"><label>Buget anual (lei)<input id="cAmt" type="number" min="0" step="0.01" required></label>
+ <label>Prioritate<select id="cPri"><option value="essential">Necesară</option><option value="recommended">Recomandată</option><option value="optional">Opțională</option></select></label></div>
+ <div class="two"><label>Frecvență<select id="cFreq"><option value="monthly">Lunar</option><option value="quarterly">Trimestrial</option><option value="annual">Anual</option><option value="once">O singură dată</option></select></label>
+ <label>Luna (anual / o dată)<select id="cMon"></select></label></div>
+ <label>Fond alocat<select id="cFund"><option value="general">Fonduri generale</option><option value="restricted">Fonduri restricționate</option></select></label>
+ <label>Subcategorii (separate prin virgulă)<input id="cSub" placeholder="Ex.: contabil, bilanț, consultanță"></label>
+ <div class="ma"><button type="button" class="ghost" data-close="dCat">Anulează</button><button type="submit">Salvează</button></div></form></dialog>
+
+<dialog id="dExp"><form id="fExp"><h2>Cheltuială reală</h2>
+ <label>Descriere<input id="eDesc" required maxlength="120" placeholder="Ex.: Servicii contabilitate"></label>
+ <div class="two"><label>Valoare (lei)<input id="eAmt" type="number" min="0.01" step="0.01" required></label><label>Data plății<input id="eDate" type="date" required></label></div>
+ <label>Categorie<select id="eCat" required></select></label>
+ <div class="ma"><button type="button" class="ghost" data-close="dExp">Anulează</button><button type="submit">Salvează</button></div></form></dialog>
+
+<script>
+(()=>{
+const KEY='annualBudgetPlanner2027_final_v4',PREV=['annualBudgetPlanner2027_final_v3','annualBudgetPlanner2027_simple_v2'];
+const MONTHS=['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Nov','Dec'];
+const PRI={essential:'necesară',recommended:'recomandată',optional:'opțională'},FREQ={monthly:'lunar',quarterly:'trimestrial',annual:'anual',once:'o dată'};
+const DEF=[['Contabilitate și servicii financiare',600,'essential'],['Bancă și procesare plăți',180,'essential'],['Software, AI și abonamente digitale',420,'recommended'],['Website, domeniu și hosting',180,'essential'],['Telefon și internet',240,'essential'],['Marketing și comunicare',300,'recommended'],['Servicii juridice și consultanță',180,'recommended'],['Echipamente și consumabile',300,'optional'],['Transport și deplasări',240,'optional'],['Evenimente, cursuri și formare',240,'optional'],['Asigurări și taxe administrative',120,'essential']];
+const LOCK_ON='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const LOCK_OFF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.6"/></svg>';
+const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat('ro-RO',{maximumFractionDigits:2});
+const num=v=>{v=Number(v);return Number.isFinite(v)?v:0},money=n=>fmt.format(num(n))+' lei';
+const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const mkDef=()=>DEF.map((x,i)=>({id:'d'+i,name:x[0],amount:x[1],active:true,locked:false,priority:x[2],freq:'annual',month:0,fund:'general',subs:[]}));
+const fresh=()=>({available:3000,restricted:0,tax:0,org:'',expenses:[],categories:mkDef()});
+function norm(x){const s=fresh();
+ s.available=Math.max(0,num(x.available));s.restricted=Math.max(0,num(x.restricted));s.tax=Math.min(100,Math.max(0,num(x.tax)));s.org=String(x.org||'').slice(0,100);
+ s.categories=(Array.isArray(x.categories)?x.categories:[]).filter(c=>c&&typeof c==='object').map(c=>({id:String(c.id||uid()),name:String(c.name||'Categorie').slice(0,100),amount:Math.max(0,num(c.amount)),active:c.active!==false,locked:!!c.locked,priority:has(PRI,c.priority)?c.priority:'essential',freq:has(FREQ,c.freq)?c.freq:'annual',month:Math.min(11,Math.max(0,Math.floor(num(c.month)))),fund:c.fund==='restricted'?'restricted':'general',subs:Array.isArray(c.subs)?c.subs.map(String):[]}));
+ s.expenses=(Array.isArray(x.expenses)?x.expenses:[]).filter(e=>e&&e.id).map(e=>({id:String(e.id),desc:String(e.desc||''),amount:Math.max(0,num(e.amount)),date:String(e.date||''),cat:String(e.cat||'')}));
+ return s}
+function load(){for(const k of [KEY,...PREV]){try{const a=JSON.parse(localStorage.getItem(k));if(a&&Array.isArray(a.categories))return norm(a)}catch(e){}}return fresh()}
+let st=load(),warned=false,tt;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function toast(msg,undo){const t=$('toast');t.replaceChildren(el('span',null,msg));
+ if(undo){const b=el('button','secondary','Anulează');b.onclick=()=>{const x=JSON.parse(undo);st.available=x.available;st.categories=x.categories;st.expenses=x.expenses;t.classList.remove('show');render()};t.append(b)}
+ t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),7000)}
+const snap=()=>JSON.stringify({available:st.available,categories:st.categories,expenses:st.expenses});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){if(!warned){warned=true;toast('Datele nu se pot salva în acest browser. Folosește Export JSON ca backup.')}}}
+const gen=()=>st.categories.filter(c=>c.fund!=='restricted'),res=()=>st.categories.filter(c=>c.fund==='restricted');
+const sum=a=>a.filter(c=>c.active).reduce((s,c)=>s+num(c.amount),0);
+const spent=id=>st.expenses.filter(e=>e.cat===id).reduce((s,e)=>s+num(e.amount),0);
+function monthly(cats){const m=Array(12).fill(0);cats.filter(c=>c.active).forEach(c=>{const a=num(c.amount);
+ if(c.freq==='monthly')m.forEach((_,i)=>m[i]+=a/12);else if(c.freq==='quarterly')[0,3,6,9].forEach(i=>m[i]+=a/4);else m[c.month]+=a});return m}
+
+function render(){
+ const need=sum(gen()),av=st.available,d=av-need,rN=sum(res()),bi=$('budgetInput');
+ $('orgTitle').textContent=st.org?st.org.toUpperCase():'ANNUAL BUDGET PLANNER';
+ $('mNeed').textContent=money(need);$('mNeedS').textContent=gen().filter(c=>c.active).length+' categorii active';
+ $('gapBox').className='metric gap'+(d<0?' neg':'');
+ $('mGap').textContent=(d>0.004?'+':d<-0.004?'−':'')+money(Math.abs(d)<0.005?0:Math.abs(d));
+ $('mGapS').textContent=need<=0?'Nicio categorie activă':Math.abs(d)<0.005?'Acoperit exact · '+money(need)+' necesar':(d<0?'Deficit':'Surplus')+' · '+Math.round(Math.abs(d)/need*100)+'% din '+money(need)+' necesar';
+ const tx=need*st.tax/100;
+ $('restrLine').innerHTML='Fonduri restricționate: <b>'+money(st.restricted)+'</b> disponibile · <b>'+money(rN)+'</b> alocate'+(rN>st.restricted?' · <b style="color:var(--warn)">deficit '+money(rN-st.restricted)+'</b>':'')+(tx?' · Rezervă fiscală estimată: <b>'+money(tx)+'</b>':'');
+ if(document.activeElement!==bi)bi.value=st.available;bi.style.width=(Math.max(2,String(bi.value).length)+.4)+'ch';
+ [['restrInput',st.restricted],['taxInput',st.tax]].forEach(([i,v])=>{if(document.activeElement!==$(i))$(i).value=v});
+ if(document.activeElement!==$('orgName'))$('orgName').value=st.org;
+ renderCats();renderMonthly();renderActual();save();
+}
+function renderCats(){
+ const box=$('cats');box.replaceChildren();
+ if(!st.categories.length){box.append(el('div','empty','Nu ai categorii. Apasă „＋ Categorie” sau „↺ Reset” pentru valorile implicite.'));return}
+ const hid=$('hid');hid.replaceChildren();const off=st.categories.filter(c=>!c.active);
+ if(off.length){hid.append(el('span',null,'Ascunse ('+off.length+'):'));off.forEach(c=>{const b=el('button','ghost','＋ '+c.name);b.title='Readu în grafic';b.onclick=()=>{c.active=true;render()};hid.append(b)})}
+ const vis=st.categories.filter(c=>c.active);
+ if(!vis.length){box.append(el('div','empty','Toate categoriile sunt ascunse. Readu una din lista de mai jos.'));return}
+ const max=Math.max(1,...vis.map(c=>num(c.amount)));
+ vis.forEach(c=>{
+  const col=el('div','col'+(c.locked?' fixed':'')),pl=el('div','plot'),b=el('div','vb');
+  b.style.height=Math.max(1,num(c.amount)/max*100)+'%';pl.append(b);pl.setAttribute('role','img');pl.setAttribute('aria-label',c.name+': '+money(c.amount));
+  const ctl=el('div','ctl'),ck=el('input');ck.type='checkbox';ck.checked=c.active;ck.disabled=c.locked;ck.title='Debifează pentru a ascunde';ck.setAttribute('aria-label','Ascunde din grafic: '+c.name);ck.onchange=()=>{c.active=ck.checked;render()};
+  const lk=el('button','lk');lk.type='button';lk.innerHTML=c.locked?LOCK_ON:LOCK_OFF;lk.setAttribute('aria-pressed',c.locked);lk.title=c.locked?'Fixată — apasă pentru a debloca':'Fixează categoria';lk.setAttribute('aria-label',(c.locked?'Deblochează ':'Fixează ')+c.name);lk.onclick=()=>{c.locked=!c.locked;render()};
+  ctl.append(ck,lk);
+  const lab=el('div','lab',c.name+(c.fund==='restricted'?' (restr.)':''));
+  lab.title=c.name+(c.subs.length?' — '+c.subs.join(', '):'')+' · '+PRI[c.priority]+' · '+FREQ[c.freq]+(c.fund==='restricted'?' · fond restricționat':'');
+  const t=el('div','tools'),ed=el('button','secondary','✎'),dl=el('button','danger','✕');
+  ed.title='Editează '+c.name;dl.title='Șterge '+c.name;ed.setAttribute('aria-label',ed.title);dl.setAttribute('aria-label',dl.title);ed.disabled=dl.disabled=c.locked;
+  ed.onclick=()=>openCat(c.id);
+  dl.onclick=()=>{const u=snap();st.categories=st.categories.filter(x=>x.id!==c.id);render();toast('Categorie ștearsă: '+c.name,u)};
+  t.append(ed,dl);col.append(el('div','val',money(c.amount)),pl,ctl,lab,t);box.append(col)});
+}
+function renderMonthly(){
+ const m=monthly(gen()),mx=Math.max(1,...m);let rest=st.available;
+ $('mBars').replaceChildren();$('mLab').replaceChildren();$('mTable').replaceChildren();
+ m.forEach((v,i)=>{const d=el('div');d.style.height=Math.max(2,v/mx*100)+'%';d.title=MONTHS[i]+': '+money(v);$('mBars').append(d);$('mLab').append(el('span',null,MONTHS[i]));
+  rest-=v;const tr=el('tr'),c=el('td','r',money(rest));if(rest<0)c.style.color='var(--warn)';tr.append(el('td',null,MONTHS[i]),el('td','r',money(v)),c);$('mTable').append(tr)});
+}
+function renderActual(){
+ const act=st.categories.filter(c=>c.active),tot=st.expenses.reduce((s,e)=>s+e.amount,0),plan=sum(act),sp=act.reduce((s,c)=>s+spent(c.id),0);
+ $('aTot').textContent=money(tot);$('aRem').textContent=money(plan-sp);$('aVar').textContent=(sp>plan?'+':'')+money(sp-plan);
+ const bx=$('aBars');bx.replaceChildren();
+ if(!act.length)bx.append(el('div','empty','Nicio categorie activă.'));
+ const mx=Math.max(1,...act.map(c=>Math.max(num(c.amount),spent(c.id))));
+ act.forEach(c=>{const s=spent(c.id),p=num(c.amount),col=el('div','col'),pl=el('div','plot'),a=el('div','vb plan'),b=el('div','vb'+(s>p?' over':''));
+  a.style.height=Math.max(1,p/mx*100)+'%';b.style.height=Math.max(1,s/mx*100)+'%';a.title='Buget: '+money(p);b.title='Cheltuit: '+money(s);pl.append(a,b);pl.setAttribute('role','img');pl.setAttribute('aria-label',c.name+': cheltuit '+money(s)+' din '+money(p));
+  const lab=el('div','lab',c.name);lab.title=c.name;col.append(el('div','val',money(s)),pl,lab);bx.append(col)});
+ const t=$('eTable');t.replaceChildren();
+ if(!st.expenses.length){const r=el('tr'),d=el('td',null,'Nicio cheltuială înregistrată.');d.colSpan=6;d.style.color='var(--muted)';r.append(d);t.append(r)}
+ [...st.expenses].sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{
+  const c=st.categories.find(x=>x.id===e.cat),r=el('tr'),x=el('td'),b=el('button','danger','Șterge');b.style.cssText='padding:4px 8px;font-size:11px';
+  b.onclick=()=>{const u=snap();st.expenses=st.expenses.filter(y=>y.id!==e.id);render();toast('Plată ștearsă',u)};x.append(b);
+  r.append(el('td',null,e.date),el('td',null,e.desc),el('td',null,c?c.name:'(categorie ștearsă)'),el('td',null,c&&c.fund==='restricted'?'Restricționate':'Generale'),el('td','r',money(e.amount)),x);t.append(r)});
+}
+function openCat(id){const c=st.categories.find(x=>x.id===id);if(id&&(!c||c.locked))return;const v=c||{};
+ $('dcT').textContent=c?'Editează categoria':'Categorie nouă';$('cId').value=v.id||'';$('cName').value=v.name||'';$('cAmt').value=v.amount??'';
+ $('cPri').value=v.priority||'essential';$('cFreq').value=v.freq||'annual';$('cMon').value=v.month||0;$('cFund').value=v.fund||'general';$('cSub').value=(v.subs||[]).join(', ');
+ $('dCat').showModal();$('cName').focus()}
+MONTHS.forEach((m,i)=>{const o=el('option',null,m);o.value=i;$('cMon').append(o)});
+$('addBtn').onclick=()=>openCat(null);
+$('fCat').onsubmit=e=>{e.preventDefault();const id=$('cId').value,name=$('cName').value.trim();if(!name)return;
+ const d={name,amount:Math.max(0,num($('cAmt').value)),priority:$('cPri').value,freq:$('cFreq').value,month:num($('cMon').value),fund:$('cFund').value,subs:$('cSub').value.split(',').map(s=>s.trim()).filter(Boolean)};
+ const c=st.categories.find(x=>x.id===id);if(c){if(c.locked)return;Object.assign(c,d)}else st.categories.push(Object.assign({id:uid(),active:true,locked:false},d));$('dCat').close();render()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('mousedown',e=>{const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
+
+$('chartReset').onclick=()=>{const u=snap(),fx=new Map(st.categories.filter(c=>c.locked).map(c=>[c.id,c]));
+ const out=mkDef().map(d=>fx.get(d.id)||d);st.categories=out.concat(st.categories.filter(c=>c.locked&&!out.includes(c)));render();toast('Grafic resetat · categoriile fixate au rămas',u)};
+$('addExp').onclick=()=>{if(!st.categories.length){toast('Adaugă mai întâi o categorie.');return}
+ $('eCat').replaceChildren();st.categories.forEach(c=>{const o=el('option',null,c.name);o.value=c.id;$('eCat').append(o)});
+ $('eDesc').value='';$('eAmt').value='';$('eDate').value=new Date().toISOString().slice(0,10);$('dExp').showModal();$('eDesc').focus()};
+$('fExp').onsubmit=e=>{e.preventDefault();st.expenses.push({id:uid(),desc:$('eDesc').value.trim(),amount:Math.max(0,num($('eAmt').value)),date:$('eDate').value,cat:$('eCat').value});$('dExp').close();render()};
+
+$('budgetInput').oninput=()=>{st.available=Math.max(0,num($('budgetInput').value));render()};
+$('budgetInput').onblur=()=>render();
+$('restrInput').oninput=()=>{st.restricted=Math.max(0,num($('restrInput').value));render()};
+$('taxInput').oninput=()=>{st.tax=Math.min(100,Math.max(0,num($('taxInput').value)));render()};
+$('orgName').oninput=()=>{st.org=$('orgName').value.trim();render()};
+
+function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('exJson').onclick=()=>dl('annual-budget-2027-backup.json',JSON.stringify(st,null,2),'application/json');
+$('exCsv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const rows=[['Categorie','Buget (lei)','Cheltuit (lei)','Activ','Fixată','Prioritate','Frecvență','Fond','Subcategorii']];
+ st.categories.forEach(c=>rows.push([c.name,c.amount,spent(c.id),c.active?'da':'nu',c.locked?'da':'nu',PRI[c.priority],FREQ[c.freq],c.fund==='restricted'?'restricționat':'general',c.subs.join('; ')]));
+ dl('buget-2027.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv;charset=utf-8')};
+$('prBtn').onclick=()=>{document.querySelector('.details').open=true;setTimeout(()=>window.print(),50)};
+$('imBtn').onclick=()=>$('imFile').click();
+$('imFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=snap();
+ try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.categories)||!Number.isFinite(Number(x.available)))throw Error();st=norm(x);render();toast('Datele au fost importate.',u)}catch(err){toast('Fișier JSON invalid sau incompatibil.')}e.target.value=''};
+$('resetBtn').onclick=()=>{if(confirm('Resetezi TOATE datele (inclusiv cheltuielile și categoriile fixate)? Nu se poate anula.')){st=fresh();render()}};
+window.addEventListener('beforeprint',()=>{document.querySelector('.details').open=true});
+render();
+})();
+</script>
+</body>
+</html>
